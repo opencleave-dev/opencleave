@@ -1,6 +1,6 @@
 {
   "name": "opencleave",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "OpenCleave: a personal home base set in a live 3D observatory, with the real Sun, Moon, stars and planets for your city.",
   "scripts": {
     "dev": "vite",

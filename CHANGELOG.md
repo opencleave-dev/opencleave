@@ -5,6 +5,7 @@ All notable changes to OpenCleave. Dates are in IST.
 ## 2026-12-03
 
 ### Added
+- **Glowing cursor:** a black arrow with a soft white glow, brighter over links and buttons. Mouse and trackpad only; text fields keep the text cursor and touch screens are unaffected.
 - **Real stars and planets in the night sky.**
   - About 2,000 stars brighter than magnitude 5.2 from the Yale Bright Star Catalogue, placed on the GPU from the local sidereal time and coloured by temperature.
   - Mercury, Venus, Mars, Jupiter and Saturn, at their real positions and brightness.
