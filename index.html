@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>OpenCleave</title>
-  <meta name="description" content="A personal observatory: clock, weather, links, notes and the world, set in a live 3D hall." />
+  <meta name="description" content="A personal home base in a live 3D observatory: the real Sun, Moon, stars, planets, clouds, meteors and space stations for your city, with weather, Panchang, links, notes and focus." />
   <meta name="theme-color" content="#060a16" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -20,10 +20,11 @@
 
   <nav class="rail" aria-label="Sections">
     <a href="#home" data-i="0">Now</a>
-    <a href="#weather" data-i="1">Weather</a>
-    <a href="#links" data-i="2">Links</a>
-    <a href="#notes" data-i="3">Notes</a>
-    <a href="#world" data-i="4">World</a>
+    <a href="#tonight" data-i="1">Sky</a>
+    <a href="#weather" data-i="2">Weather</a>
+    <a href="#links" data-i="3">Links</a>
+    <a href="#notes" data-i="4">Notes</a>
+    <a href="#world" data-i="5">World</a>
   </nav>
 
   <main>
@@ -38,6 +39,12 @@
         <div><dt id="sky-moon-name">Moon</dt><dd id="sky-moon">--</dd></div>
       </dl>
       <p id="sky-now" class="sky-now"></p>
+      <p id="tt-banner" class="tt-banner" role="status" hidden>
+        <span id="tt-text"></span>
+        <button id="tt-copy" class="ghost" type="button">Copy link</button>
+        <button id="tt-exit" class="ghost" type="button">Back to now</button>
+      </p>
+      <p id="sky-sr" class="sr" aria-live="polite"></p>
       <div class="scrub">
         <label for="scrub">Move through the day</label>
         <input id="scrub" type="range" min="-720" max="720" step="5" value="0" />
@@ -59,7 +66,42 @@
         <button id="focus-stop" class="ghost" type="button" hidden>Stop</button>
         <span id="focus-count" class="muted"></span>
       </div>
-      <p class="hint">Press <kbd>Ctrl</kbd> <kbd>K</kbd> for commands, <kbd>/</kbd> to search, <kbd>1</kbd>–<kbd>5</kbd> to jump between sections.</p>
+      <p class="hint">Press <kbd>Ctrl</kbd> <kbd>K</kbd> for commands, <kbd>/</kbd> to search, <kbd>1</kbd>–<kbd>6</kbd> to jump between sections.</p>
+    </section>
+
+    <section id="tonight" class="panel" aria-labelledby="tn-title">
+      <div class="row-head">
+        <h2 id="tn-title" class="h2">Tonight's sky</h2>
+        <p id="tn-score" class="score" hidden><b id="tn-num">--</b><span id="tn-word"></span></p>
+      </div>
+      <p id="tn-verdict" class="tn-verdict">Working out tonight's sky…</p>
+      <p id="tn-clouds" class="muted tn-line"></p>
+
+      <div class="tn-tools" role="group" aria-label="Sky tools">
+        <button id="tool-look" class="ghost" type="button">Look around</button>
+        <button id="tool-moon" class="ghost" type="button">Explore the Moon</button>
+        <button id="tool-time" class="ghost" type="button">Time machine</button>
+        <button id="tool-card" class="ghost" type="button">Sky postcard</button>
+        <button id="tool-sound" class="ghost" type="button" aria-pressed="false">Sound off</button>
+      </div>
+
+      <h3 class="h3">Meteors</h3>
+      <p id="tn-meteors" class="tn-line"></p>
+      <button id="tn-watch" class="ghost" type="button" aria-pressed="false" hidden>Meteor watch</button>
+
+      <h3 class="h3">Space stations</h3>
+      <p id="tn-iss" class="tn-line">Loading orbits…</p>
+      <ul id="tn-passes" class="tn-list"></ul>
+      <button id="tn-remind" class="ghost" type="button" hidden>Remind me 5 minutes before</button>
+
+      <h3 class="h3">Panchang</h3>
+      <dl id="tn-panchang" class="panchang"></dl>
+      <p id="tn-pan-note" class="fine tight"></p>
+
+      <div class="row-head"><h3 class="h3">Coming up</h3><button id="tn-ics" class="ghost" type="button">Add to calendar</button></div>
+      <ul id="tn-events" class="tn-list events"></ul>
+      <button id="tn-more" class="inline-btn" type="button">Show the next 12 months</button>
+      <p class="fine">Positions from astronomy-engine, orbits from CelesTrak, meteor showers from the International Meteor Organization's list, clouds from Open-Meteo. Everything is computed for your city in this browser.</p>
     </section>
 
     <section id="weather" class="panel" aria-labelledby="wx-title">
@@ -137,7 +179,7 @@
         </select>
         <span id="tier" class="muted"></span>
       </div>
-      <p class="fine credit">OpenCleave is open source under the <a href="https://github.com/opencleave-dev/opencleave/blob/main/LICENSE">Apache License 2.0</a>. <a href="https://github.com/opencleave-dev/opencleave">Source code on GitHub</a>. Stars from the Yale Bright Star Catalogue; forecasts and air quality from <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0).</p>
+      <p class="fine credit">OpenCleave is open source under the <a href="https://github.com/opencleave-dev/opencleave/blob/main/LICENSE">Apache License 2.0</a>. <a href="https://github.com/opencleave-dev/opencleave">Source code on GitHub</a>. Stars from the Yale Bright Star Catalogue; forecasts and air quality from <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0); orbits from <a href="https://celestrak.org">CelesTrak</a>; Moon map from NASA's Scientific Visualization Studio.</p>
       <div class="backup">
         <button id="backup-save" class="ghost" type="button">Download backup</button>
         <button id="backup-load" class="ghost" type="button">Restore from backup</button>
@@ -146,6 +188,51 @@
       </div>
     </section>
   </main>
+
+  <div id="look-ui" class="look-ui" hidden>
+    <p id="look-help" class="look-help">Drag to look around. Scroll or <kbd>+</kbd> <kbd>−</kbd> to zoom. Tap a label to learn about it.</p>
+    <div class="look-actions">
+      <button id="look-phone" class="ghost" type="button" hidden>Use phone motion</button>
+      <button id="look-align" class="ghost" type="button" hidden>Align to the Moon</button>
+      <button id="look-exit" class="solid" type="button">Done</button>
+    </div>
+    <div id="look-card" class="look-card" role="status" hidden></div>
+  </div>
+
+  <dialog id="moon-dlg" class="dlg moon-dlg" aria-labelledby="moon-title">
+    <div class="dlg-head"><h2 id="moon-title" class="h2">The Moon</h2><button class="ghost dlg-close" type="button" data-close>Close</button></div>
+    <div class="moon-wrap"><canvas id="moon-canvas" aria-label="Rotatable 3D Moon, lit as it is right now"></canvas><div id="moon-labels" class="moon-labels" aria-hidden="true"></div></div>
+    <p id="moon-facts" class="muted"></p>
+    <div id="moon-sites" class="moon-sites" role="group" aria-label="Fly to a place on the Moon"></div>
+    <p class="fine">Surface map: NASA Scientific Visualization Studio CGI Moon Kit, from Lunar Reconnaissance Orbiter Camera data (NASA/GSFC/Arizona State University). Lit by the real Sun for this moment.</p>
+  </dialog>
+
+  <dialog id="tt-dlg" class="dlg" aria-labelledby="tt-title">
+    <div class="dlg-head"><h2 id="tt-title" class="h2">Time machine</h2><button class="ghost dlg-close" type="button" data-close>Close</button></div>
+    <p class="muted">See the sky for any moment and place, then share the link.</p>
+    <form id="tt-form" class="tt-form">
+      <label>Date and time <input id="tt-when" type="datetime-local" required /></label>
+      <label>Place <input id="tt-place" type="search" placeholder="Your city for now; type another" autocomplete="off" /></label>
+      <ul id="tt-results" class="results" role="listbox" aria-label="Matching places"></ul>
+      <div class="tt-presets" role="group" aria-label="Moments">
+        <button type="button" class="ghost" data-preset="chandrayaan">Chandrayaan-3 lands</button>
+        <button type="button" class="ghost" data-preset="geminids">Geminids peak night</button>
+        <button type="button" class="ghost" data-preset="eclipse">Next eclipse seen from here</button>
+        <button type="button" class="ghost" data-preset="newyear">New Year's midnight</button>
+      </div>
+      <p class="fine tight">Tip: enter your birth date and place to see the sky you were born under.</p>
+      <button class="solid" type="submit">Show this sky</button>
+    </form>
+  </dialog>
+
+  <dialog id="card-dlg" class="dlg card-dlg" aria-labelledby="card-title">
+    <div class="dlg-head"><h2 id="card-title" class="h2">Sky postcard</h2><button class="ghost dlg-close" type="button" data-close>Close</button></div>
+    <img id="card-img" alt="" />
+    <div class="tn-tools">
+      <button id="card-share" class="solid" type="button" hidden>Share</button>
+      <a id="card-save" class="ghost" download="opencleave-sky.png" href="#">Download</a>
+    </div>
+  </dialog>
 
   <div id="cmd" class="cmd" hidden>
     <div class="cmd-box" role="dialog" aria-modal="true" aria-label="Command bar">

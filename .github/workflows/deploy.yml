@@ -1,10 +1,13 @@
-# Builds OpenCleave from source and publishes it to GitHub Pages (opencleave.com) on every push to main.
+# Builds OpenCleave from source and publishes it to GitHub Pages (opencleave.com) on every push to main,
+# and every six hours so the space-station orbits stay fresh.
 name: Deploy
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
 
 permissions:
   contents: read
@@ -26,6 +29,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Fetch space-station orbits from CelesTrak
+        run: node scripts/sats.mjs
       - run: npm run build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

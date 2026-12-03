@@ -11,6 +11,7 @@ This product includes or is built with third-party components:
 
   three.js                 Copyright 2010-2026 three.js authors          MIT License
   astronomy-engine         Copyright 2019-2023 Don Cross                  MIT License
+  satellite.js             Copyright 2013 Shashwat Kandadai, UCSC Jack Baskin School of Engineering   MIT License
   world-atlas              Copyright 2013-2019 Michael Bostock            ISC License
                            Data: Natural Earth (public domain)
   topojson-client, d3-geo  Copyright Michael (Mike) Bostock               ISC License (build time only)
@@ -23,3 +24,12 @@ Data:
   as repackaged in JSON by github.com/brettonw/YaleBrightStarCatalog.
   Weather, air quality and geocoding from Open-Meteo (open-meteo.com),
   licensed under CC BY 4.0; the free API is for non-commercial use.
+  Satellite orbital elements from CelesTrak (celestrak.org), fetched by the
+  site build at most every six hours under CelesTrak's fair-use policy.
+  Moon surface map: NASA's Scientific Visualization Studio, CGI Moon Kit,
+  from Lunar Reconnaissance Orbiter Camera data (NASA/GSFC/Arizona State
+  University). NASA imagery is not subject to copyright in the United States.
+  Meteor shower parameters from the International Meteor Organization's
+  Working List of Visual Meteor Showers.
+  Lunar landing-site coordinates: NASA (Apollo) and the IAU/USGS Gazetteer of
+  Planetary Nomenclature (Statio Shiv Shakti).

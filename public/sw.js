@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The OpenCleave Authors
 // opencleave offline cache. Pages: network first. Built files: cache first (their names change when they change).
-// Forecasts: network first, last copy when offline.
-const CACHE = 'opencleave-v2';
+// Forecasts and orbit data: network first, last copy when offline.
+const CACHE = 'opencleave-v3';
 const CORE = ['/', '/favicon.svg', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -36,6 +36,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (req.mode === 'navigate') { e.respondWith(networkFirst(req, '/')); return; }
+  if (url.origin === location.origin && url.pathname.startsWith('/data/')) { e.respondWith(networkFirst(req)); return; }
   if (url.origin === location.origin) { e.respondWith(cacheFirst(req)); return; }
   if (/open-meteo\.com$/.test(url.hostname)) { e.respondWith(networkFirst(req)); }
 });

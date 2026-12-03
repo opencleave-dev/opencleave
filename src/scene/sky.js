@@ -4,15 +4,19 @@
 // and today's paths. The view faces south: east is left, west is right, the floor is the horizon.
 import * as THREE from 'three';
 import { noiseGLSL } from './shaders.js';
+import { createClouds } from './clouds.js';
+import { createMeteors } from './meteors.js';
 
 const DEG = Math.PI / 180;
 // Bodies sit on a far sphere around the hall, so altitude 0 lands exactly on the floor's horizon line.
 // Azimuth and altitude are compressed to fit the camera: the whole southern sky spans the view.
-export const STAGE = { dist: 36, yawSpan: 20, yawBias: 8, maxElev: 16, radius: 1.6 };
+// In sky mode (trueSky) nothing is compressed: altitude and azimuth are drawn as they are, all the way round.
+export const STAGE = { dist: 36, yawSpan: 20, yawBias: 8, maxElev: 16, radius: 1.6, trueSky: false };
 // Altitude → on-screen elevation (degrees). Near the horizon it is scaled so the drawn disc's top edge
 // touches the horizon exactly when the real Sun or Moon sets (upper limb at -0.83° with refraction).
 // Higher up it is compressed so the whole day fits under the top of the view.
 export function elevation(alt) {
+  if (STAGE.trueSky) return Math.max(alt, -15);
   const rAng = Math.atan(STAGE.radius / STAGE.dist) / DEG;
   const slope = rAng / 0.83, knee = 1.5, kneeEl = slope * knee;
   if (alt <= knee) return slope * Math.max(alt, -15);
@@ -21,7 +25,7 @@ export function elevation(alt) {
 export function stagePos(alt, az, out = new THREE.Vector3()) {
   let d = az - 180; // degrees from south, positive towards west
   if (d > 180) d -= 360; if (d < -180) d += 360;
-  const yaw = (Math.max(-1.1, Math.min(1.1, d / 120)) * STAGE.yawSpan + STAGE.yawBias) * DEG;
+  const yaw = STAGE.trueSky ? d * DEG : (Math.max(-1.1, Math.min(1.1, d / 120)) * STAGE.yawSpan + STAGE.yawBias) * DEG;
   const el = elevation(alt) * DEG;
   const D = STAGE.dist;
   return out.set(D * Math.sin(yaw) * Math.cos(el), D * Math.sin(el), -D * Math.cos(yaw) * Math.cos(el));
@@ -155,7 +159,7 @@ const haloVert = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Positio
 
 // Real stars: catalogue RA/Dec turned into altitude/azimuth on the GPU, then through the same stage mapping as the Sun and Moon.
 const starVert = /* glsl */ `
-uniform float uLst, uLat, uDist, uSpan, uBias, uMaxEl, uSlope, uPx, uTime, uNight;
+uniform float uLst, uLat, uDist, uSpan, uBias, uMaxEl, uSlope, uPx, uTime, uNight, uTrue;
 attribute vec2 aRaDec; attribute float aMag; attribute float aTemp;
 varying vec3 vColor; varying float vAlpha;
 const float D2R = 0.017453292519943295;
@@ -173,15 +177,15 @@ void main(){
   float sinAlt = sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(ha);
   float alt = asin(clamp(sinAlt, -1.0, 1.0)) / D2R;
   float azS = atan(sin(ha), cos(ha) * sin(lat) - tan(dec) * cos(lat)) / D2R;   // from south, + towards west
-  float yaw = (clamp(azS / 120.0, -1.1, 1.1) * uSpan + uBias) * D2R;
-  float el = elevation(alt) * D2R;
+  float yaw = uTrue > 0.5 ? azS * D2R : (clamp(azS / 120.0, -1.1, 1.1) * uSpan + uBias) * D2R;
+  float el = (uTrue > 0.5 ? max(alt, -15.0) : elevation(alt)) * D2R;
   vec3 p = uDist * vec3(sin(yaw) * cos(el), sin(el), -cos(yaw) * cos(el));
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   float bright = pow(10.0, -0.4 * (aMag - 1.0));
   gl_PointSize = clamp(1.8 + 2.2 * sqrt(bright), 1.6, 7.5) * uPx;
   float tw = 0.82 + 0.18 * sin(uTime * (2.0 + fract(aRaDec.x * 7.13) * 3.0) + aRaDec.y);
-  float north = 1.0 - smoothstep(118.0, 130.0, abs(azS));
+  float north = uTrue > 0.5 ? 1.0 : 1.0 - smoothstep(118.0, 130.0, abs(azS));
   vAlpha = clamp(0.3 + 0.7 * sqrt(bright), 0.0, 1.4) * tw * uNight * smoothstep(0.0, 1.5, alt) * north;
   vColor = tempColor(aTemp);
 }`;
@@ -230,7 +234,7 @@ export function createSky(scene) {
   const starMat = new THREE.ShaderMaterial({
     vertexShader: starVert, fragmentShader: starFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { uLst: { value: 0 }, uLat: { value: 26.85 }, uDist: { value: 40 }, uSpan: { value: STAGE.yawSpan }, uBias: { value: STAGE.yawBias },
-      uMaxEl: { value: STAGE.maxElev }, uSlope: { value: 1 }, uPx: { value: 1 }, uTime: { value: 0 }, uNight: { value: 0 } },
+      uMaxEl: { value: STAGE.maxElev }, uSlope: { value: 1 }, uPx: { value: 1 }, uTime: { value: 0 }, uNight: { value: 0 }, uTrue: { value: 0 } },
   });
   const starGeo = new THREE.BufferGeometry();
   const stars = new THREE.Points(starGeo, starMat);
@@ -260,6 +264,22 @@ export function createSky(scene) {
   planets.frustumCulled = false;
   group.add(planets);
   const labels = [];   // { name, pos: Vector3, alpha } for the page to draw
+
+  // real clouds, meteors and satellites
+  const clouds = createClouds(group);
+  const toSky = (alt, az, out) => stagePos(alt, az, out).multiplyScalar(38 / STAGE.dist);
+  const meteors = createMeteors(group, toSky);
+  const satGeo = new THREE.BufferGeometry();
+  satGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+  satGeo.setAttribute('aMag', new THREE.BufferAttribute(new Float32Array(3), 1));
+  satGeo.setAttribute('aVis', new THREE.BufferAttribute(new Float32Array(3), 1));
+  satGeo.setAttribute('aColor', new THREE.BufferAttribute(new Float32Array([1, 1, 1, 1, 0.95, 0.9, 0.9, 0.95, 1]), 3));
+  const satMat = new THREE.ShaderMaterial({ vertexShader: planetVert, fragmentShader: planetFrag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uPx: { value: 1 }, uAlpha: { value: 1 } } });
+  const satPoints = new THREE.Points(satGeo, satMat);
+  satPoints.frustumCulled = false;
+  group.add(satPoints);
+  let sats = [];
 
   // today's paths, drawn as fine dotted arcs
   const pathMat = (color, opacity) => new THREE.PointsMaterial({ color, size: 0.16, transparent: true, opacity, depthWrite: false, sizeAttenuation: true });
@@ -300,7 +320,7 @@ export function createSky(scene) {
     state.night = 1 - THREE.MathUtils.smoothstep(s.alt, -16, -4);
     const u = dome.material.uniforms;
     u.uZen.value.setRGB(...c.zen); u.uHor.value.setRGB(...c.hor); u.uGlow.value.setRGB(...c.glow);
-    u.uNight.value = state.night; u.uTime.value = t; u.uCloud.value = cloud;
+    u.uNight.value = state.night; u.uTime.value = t; u.uCloud.value = cloud * 0.45;
 
     // Sun
     stagePos(s.alt, s.az, sun.position);
@@ -365,8 +385,26 @@ export function createSky(scene) {
     plGeo.attributes.position.needsUpdate = true; plGeo.attributes.aMag.needsUpdate = true; plGeo.attributes.aVis.needsUpdate = true;
     for (const st of sky.stars || []) {
       if (st.alt < 3 || su.uNight.value < 0.25) continue;
-      let d = st.az - 180; if (d > 180) d -= 360; if (Math.abs(d) > 118) continue;
+      let d = st.az - 180; if (d > 180) d -= 360; if (!STAGE.trueSky && Math.abs(d) > 118) continue;
       labels.push({ name: st.name, pos: stagePos(st.alt, st.az).multiplyScalar(40 / STAGE.dist), alpha: su.uNight.value * 0.8, kind: 'star' });
+    }
+
+    // satellites: bright points while they are in sunlight
+    const sPos = satGeo.attributes.position.array, sMag = satGeo.attributes.aMag.array, sVis = satGeo.attributes.aVis.array;
+    for (let i = 0; i < 3; i++) {
+      const o = sats[i];
+      if (!o || o.alt < 0) { sVis[i] = 0; continue; }
+      stagePos(o.alt, o.az, tmp).multiplyScalar(37 / STAGE.dist);
+      sPos[i * 3] = tmp.x; sPos[i * 3 + 1] = tmp.y; sPos[i * 3 + 2] = tmp.z;
+      sMag[i] = Math.max(-3, o.mag);
+      const v = o.sunlit ? (1 - THREE.MathUtils.smoothstep(s.alt, -8, -2)) * (1 - cloud * 0.8) : 0;
+      sVis[i] = v;
+      if (v > 0.1 || STAGE.trueSky) labels.push({ name: o.name, pos: tmp.clone(), alpha: Math.max(v, 0.6), kind: 'sat' });
+    }
+    satGeo.attributes.position.needsUpdate = true; satGeo.attributes.aMag.needsUpdate = true; satGeo.attributes.aVis.needsUpdate = true;
+    if (STAGE.trueSky) {
+      if (s.alt > -1) labels.push({ name: 'Sun', pos: sun.position.clone(), alpha: 1, kind: 'body' });
+      if (m.alt > -1) labels.push({ name: 'Moon', pos: moon.position.clone(), alpha: 1, kind: 'body' });
     }
 
     sunPath.material.opacity = 0.25 + 0.5 * state.day;
@@ -375,11 +413,27 @@ export function createSky(scene) {
 
   // fit the arc to the camera: narrower views get a tighter sweep
   function fit(halfFovDeg, wide) {
+    if (STAGE.trueSky) return;
     const span = Math.min(20, halfFovDeg * 0.72), bias = wide ? 8 : 0;
     if (span !== STAGE.yawSpan || bias !== STAGE.yawBias) { STAGE.yawSpan = span; STAGE.yawBias = bias; if (lastInfo) setPaths(lastInfo); }
   }
 
-  function setPixelRatio(px) { starMat.uniforms.uPx.value = px; plMat.uniforms.uPx.value = px; }
+  function setPixelRatio(px) { starMat.uniforms.uPx.value = px; plMat.uniforms.uPx.value = px; satMat.uniforms.uPx.value = px; meteors.setPixelRatio(px); }
+  function setTrue(on) {
+    STAGE.trueSky = on;
+    starMat.uniforms.uTrue.value = on ? 1 : 0;
+    if (lastInfo) setPaths(lastInfo);
+  }
+  // per-frame extras: clouds drift, meteors fly
+  function tick(dt, t, sky, camera, { moonLight = 0, detail = true } = {}) {
+    meteors.update(dt);
+    const sunDir = new THREE.Vector3().copy(sun.position).normalize();
+    const moonDir = new THREE.Vector3().copy(moon.position).normalize();
+    const sc = sunMat.uniforms.uTint.value;
+    clouds.update(dt, t, { day: state.day, night: state.night, colours: state.colours, sunDir, moonDir, moonLight, sunCol: sc, detail });
+  }
 
-  return { group, sun, moon, update, setPaths, fit, state, labels, setPixelRatio, set onNamed(f) { onNamed = f; }, sunDirTo: (target) => tmp.copy(sun.position).sub(target).normalize() };
+  return { group, sun, moon, update, tick, setPaths, fit, state, labels, setPixelRatio, setTrue, clouds, meteors, toSky,
+    setSats(list) { sats = list || []; },
+    set onNamed(f) { onNamed = f; }, sunDirTo: (target) => tmp.copy(sun.position).sub(target).normalize() };
 }

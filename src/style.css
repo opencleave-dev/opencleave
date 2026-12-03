@@ -39,7 +39,7 @@ a { color: inherit; }
 kbd { font-family: var(--body); font-size: .85em; padding: .05em .4em; border: 1px solid rgba(219,227,241,.25); border-radius: 4px; }
 
 /* chrome */
-.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 3; padding: 1.4rem var(--edge); pointer-events: none; }
+.topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 3; padding: 1.4rem var(--edge); pointer-events: none; background: linear-gradient(180deg, rgba(4,7,16,.82), rgba(4,7,16,0)); }
 .wordmark {
   pointer-events: auto; font-family: var(--display); font-weight: 420; font-size: 1rem; letter-spacing: .02em;
   text-decoration: none; color: var(--moon); opacity: .9;
@@ -242,6 +242,81 @@ button { font: inherit; cursor: pointer; }
 .sky-labels span { position: absolute; left: 0; top: 0; font-size: .74rem; letter-spacing: .02em; white-space: nowrap; margin: -1.25rem 0 0 .5rem; transition: opacity .6s; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 .sky-labels .planet { color: #f2d7a6; }
 .sky-labels .star { color: #b9c6e2; font-size: .68rem; }
+
+/* tonight's sky */
+.panel > .ghost, .panel > .inline-btn { align-self: flex-start; }
+.h3 { font-family: var(--display); font-weight: 400; font-size: 1.12rem; letter-spacing: -.005em; margin: 1.9rem 0 .55rem; color: var(--moon); }
+.score { display: flex; align-items: baseline; gap: .5rem; margin: 0; }
+.score b { font-family: var(--display); font-weight: 340; font-size: 2.4rem; line-height: 1; letter-spacing: -.03em; }
+.score span { color: var(--mist); font-size: .95rem; }
+.score[data-level="excellent"] b, .score[data-level="good"] b { color: #9fe0b0; }
+.score[data-level="fair"] b { color: var(--brass); }
+.score[data-level="poor"] b, .score[data-level="not-tonight"] b { color: var(--ember); }
+.tn-verdict { font-size: 1.12rem; margin: -.6rem 0 .3rem; max-width: 34rem; }
+.tn-line { margin: 0 0 .5rem; max-width: 36rem; line-height: 1.5; }
+.tn-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0 .2rem; }
+.tn-list { list-style: none; padding: 0; margin: .3rem 0 .6rem; max-width: 36rem; }
+.tn-list li { padding: .38rem 0; border-top: 1px solid rgba(219,227,241,.08); font-size: .93rem; color: var(--mist); }
+.tn-list li b { color: var(--moon); font-weight: 500; }
+.events li { display: grid; grid-template-columns: 9.5rem 1fr; column-gap: 1rem; }
+.events time { color: var(--brass); font-variant-numeric: tabular-nums; grid-row: span 2; }
+.events b { display: block; }
+.events span { font-size: .88rem; }
+.events .ev-eclipse b { color: #ffd59a; }
+.events .ev-meteor b { color: #bcd2ff; }
+@media (max-width: 560px) { .events li { grid-template-columns: 1fr; } .events time { grid-row: auto; } }
+.panchang { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .35rem 1.4rem; margin: 0; max-width: 38rem; }
+.panchang div { padding: .3rem 0; border-top: 1px solid rgba(219,227,241,.08); }
+.panchang dt { font-size: .8rem; color: var(--mist); }
+.panchang dd { margin: 0; font-size: .98rem; }
+.panchang small { display: block; color: var(--mist); font-size: .8rem; }
+.fine.tight { margin-top: .5rem; }
+#tonight .fine { max-width: 36rem; }
+
+/* time machine banner */
+.tt-banner { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 1rem; padding: .55rem .8rem; border-radius: 10px;
+  background: rgba(214,170,104,.12); border: 1px solid rgba(214,170,104,.4); color: var(--moon); font-size: .93rem; max-width: 38rem; }
+.tt-banner[hidden] { display: none; }
+.tt-banner span { flex: 1 1 14rem; }
+
+/* dialogs */
+.dlg { border: 1px solid rgba(219,227,241,.16); border-radius: 16px; background: rgba(8,12,26,.96); color: var(--moon); padding: 1.4rem 1.5rem 1.2rem;
+  width: min(44rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); overflow: auto; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.dlg::backdrop { background: rgba(2,4,10,.62); backdrop-filter: blur(3px); }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.dlg-head .h2 { margin: 0; }
+.moon-dlg { width: min(60rem, calc(100vw - 2rem)); }
+.moon-wrap { position: relative; height: min(62vh, 34rem); margin: .8rem 0; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #0d1428, #03050b 70%); }
+.moon-wrap canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.moon-labels { position: absolute; inset: 0; pointer-events: none; }
+.moon-labels span { position: absolute; left: 0; top: 0; font-size: .78rem; color: #fff; text-shadow: 0 1px 3px #000, 0 0 8px #000; white-space: nowrap; transition: opacity .2s; }
+.moon-labels .india { color: #ffc37d; font-weight: 600; }
+.moon-labels .feature { color: #b9d0ff; font-style: italic; }
+.moon-sites { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0; }
+.tt-form { display: grid; gap: .8rem; margin-top: 1rem; }
+.tt-form label { display: grid; gap: .2rem; font-size: .88rem; color: var(--mist); }
+.tt-form input { border-bottom: 1px solid rgba(219,227,241,.28); color-scheme: dark; }
+.tt-form .solid { justify-self: start; }
+.tt-presets { display: flex; flex-wrap: wrap; gap: .4rem; }
+.card-dlg { width: min(64rem, calc(100vw - 2rem)); }
+.card-dlg img { width: 100%; border-radius: 10px; margin: .8rem 0 .2rem; display: block; }
+.card-dlg a.ghost { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* look around */
+body.looking main, body.looking .rail, body.looking .topbar, body.looking .scrim { display: none; }
+body.looking #stage { touch-action: none; }
+.look-ui { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; padding: 1rem var(--edge) 1.4rem; display: grid; gap: .6rem;
+  background: linear-gradient(0deg, rgba(4,7,16,.8), rgba(4,7,16,0)); pointer-events: none; }
+.look-ui[hidden] { display: none; }
+.look-ui > * { pointer-events: auto; }
+.look-help { margin: 0; color: var(--mist); font-size: .9rem; max-width: 36rem; text-shadow: 0 1px 3px #000; }
+.look-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.look-card { position: fixed; top: 1.2rem; left: 50%; transform: translateX(-50%); max-width: min(30rem, calc(100vw - 2rem)); padding: .7rem 1rem;
+  border-radius: 12px; background: rgba(8,12,26,.9); border: 1px solid rgba(219,227,241,.16); font-size: .95rem; line-height: 1.45; }
+.look-card[hidden] { display: none; }
+.sky-labels .compass { color: var(--brass); font-weight: 600; letter-spacing: .04em; }
+.sky-labels .sat { color: #c8f0ff; }
+.sky-labels .body { color: #ffe9c4; }
 
 /* Cursor: black arrow with a white glow (mouse and trackpad only; touch is unaffected). */
 @media (pointer: fine) {
