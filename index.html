@@ -3,21 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>opencleave</title>
+  <title>OpenCleave</title>
   <meta name="description" content="A personal observatory: clock, weather, links, notes and the world, set in a live 3D hall." />
   <meta name="theme-color" content="#060a16" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <script type="module" crossorigin src="/index-BcAAqfdY.js"></script>
-  <link rel="stylesheet" crossorigin href="/index-BqPwQViV.css">
 </head>
 <body>
   <canvas id="stage" aria-hidden="true"></canvas>
   <div class="scrim" aria-hidden="true"></div>
 
   <header class="topbar">
-    <a class="wordmark" href="#home">opencleave</a>
+    <a class="wordmark" href="#home">OpenCleave</a>
   </header>
 
   <nav class="rail" aria-label="Sections">
@@ -55,6 +53,12 @@
           <option value="youtube">YouTube</option>
         </select>
       </form>
+      <div class="focus" id="focus">
+        <button id="focus-start" class="ghost" type="button">Start a 25-minute focus</button>
+        <span id="focus-state" class="focus-state" role="timer" aria-live="off"></span>
+        <button id="focus-stop" class="ghost" type="button" hidden>Stop</button>
+        <span id="focus-count" class="muted"></span>
+      </div>
       <p class="hint">Press <kbd>Ctrl</kbd> <kbd>K</kbd> for commands, <kbd>/</kbd> to search, <kbd>1</kbd>–<kbd>5</kbd> to jump between sections.</p>
     </section>
 
@@ -102,6 +106,7 @@
         <input id="task-in" placeholder="Add a task and press Enter" autocomplete="off" maxlength="140" />
       </form>
       <ul id="tasks" class="tasks"></ul>
+      <button id="tasks-clear" class="ghost tasks-clear" type="button" hidden>Clear completed</button>
       <p id="tasks-empty" class="muted">Nothing on the list. Add the first thing you want to get done today.</p>
       <label class="sr" for="pad">Scratchpad</label>
       <textarea id="pad" class="pad" rows="6" placeholder="Scratchpad. Saves as you type."></textarea>
@@ -132,6 +137,7 @@
         </select>
         <span id="tier" class="muted"></span>
       </div>
+      <p class="fine credit">OpenCleave is open source under the <a href="https://github.com/opencleave-dev/opencleave/blob/main/LICENSE">Apache License 2.0</a>. <a href="https://github.com/opencleave-dev/opencleave">Source code on GitHub</a>. Stars from the Yale Bright Star Catalogue; forecasts and air quality from <a href="https://open-meteo.com">Open-Meteo</a> (CC BY 4.0).</p>
       <div class="backup">
         <button id="backup-save" class="ghost" type="button">Download backup</button>
         <button id="backup-load" class="ghost" type="button">Restore from backup</button>
@@ -150,5 +156,6 @@
     </div>
   </div>
 
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

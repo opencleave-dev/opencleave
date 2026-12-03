@@ -1,6 +1,6 @@
 {
-  "name": "opencleave",
-  "short_name": "opencleave",
+  "name": "OpenCleave",
+  "short_name": "OpenCleave",
   "description": "Personal home base: clock, real sky, weather, air quality, links, notes and the world.",
   "start_url": "/",
   "scope": "/",
