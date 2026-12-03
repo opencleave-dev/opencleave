@@ -7,8 +7,10 @@
   <meta name="description" content="A personal observatory: clock, weather, links, notes and the world, set in a live 3D hall." />
   <meta name="theme-color" content="#060a16" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <script type="module" crossorigin src="/index-D3p_jb8g.js"></script>
-  <link rel="stylesheet" crossorigin href="/index-NjeUgDKR.css">
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <script type="module" crossorigin src="/index-BcAAqfdY.js"></script>
+  <link rel="stylesheet" crossorigin href="/index-BqPwQViV.css">
 </head>
 <body>
   <canvas id="stage" aria-hidden="true"></canvas>
@@ -31,6 +33,18 @@
       <p id="greeting" class="greeting">Good evening</p>
       <h1 class="clock" aria-live="off"><span id="hh">00</span><span class="colon">:</span><span id="mm">00</span><span id="ss" class="secs">00</span></h1>
       <p id="date" class="date"></p>
+      <dl id="sky" class="sky" aria-live="polite">
+        <div><dt>Sunrise</dt><dd id="sky-rise">--:--</dd></div>
+        <div><dt>Sunset</dt><dd id="sky-set">--:--</dd></div>
+        <div><dt>Daylight</dt><dd id="sky-len">--</dd></div>
+        <div><dt id="sky-moon-name">Moon</dt><dd id="sky-moon">--</dd></div>
+      </dl>
+      <p id="sky-now" class="sky-now"></p>
+      <div class="scrub">
+        <label for="scrub">Move through the day</label>
+        <input id="scrub" type="range" min="-720" max="720" step="5" value="0" />
+        <button id="scrub-live" class="ghost" type="button" hidden>Back to now</button>
+      </div>
       <form id="search" class="search" role="search">
         <label class="sr" for="q">Search the web</label>
         <input id="q" name="q" type="search" autocomplete="off" placeholder="Search the web" />
@@ -41,7 +55,7 @@
           <option value="youtube">YouTube</option>
         </select>
       </form>
-      <p class="hint">Press <kbd>/</kbd> to search, <kbd>1</kbd>–<kbd>5</kbd> to jump between sections.</p>
+      <p class="hint">Press <kbd>Ctrl</kbd> <kbd>K</kbd> for commands, <kbd>/</kbd> to search, <kbd>1</kbd>–<kbd>5</kbd> to jump between sections.</p>
     </section>
 
     <section id="weather" class="panel" aria-labelledby="wx-title">
@@ -59,9 +73,10 @@
           <p id="wx-meta" class="muted"></p>
         </div>
       </div>
+      <p id="aq" class="aq" hidden><span id="aq-badge" class="aq-badge"></span><span id="aq-text"></span></p>
       <ol id="wx-hours" class="hours" aria-label="Next 12 hours"></ol>
       <ol id="wx-days" class="days" aria-label="Next 7 days"></ol>
-      <p id="wx-src" class="fine">Forecast by Open-Meteo. The hall changes with it: rain falls from the cloud, overcast skies dim the beam.</p>
+      <p id="wx-src" class="fine">Forecast and air quality by Open-Meteo. The hall changes with them: rain falls from the cloud, overcast skies dim the beam, and polluted air thickens the haze.</p>
     </section>
 
     <section id="links" class="panel" aria-labelledby="links-title">
@@ -117,8 +132,23 @@
         </select>
         <span id="tier" class="muted"></span>
       </div>
+      <div class="backup">
+        <button id="backup-save" class="ghost" type="button">Download backup</button>
+        <button id="backup-load" class="ghost" type="button">Restore from backup</button>
+        <input id="backup-file" type="file" accept="application/json,.json" hidden />
+        <p id="backup-msg" class="fine" role="status"></p>
+      </div>
     </section>
   </main>
+
+  <div id="cmd" class="cmd" hidden>
+    <div class="cmd-box" role="dialog" aria-modal="true" aria-label="Command bar">
+      <label class="sr" for="cmd-in">Type a command</label>
+      <input id="cmd-in" type="text" autocomplete="off" spellcheck="false" placeholder="Search links, tasks and sections, or type 12*7, 5 km in mi, time tokyo" />
+      <ul id="cmd-list" class="cmd-list" role="listbox" aria-label="Results"></ul>
+      <p class="cmd-help">Enter opens. Arrow keys move. Start with <kbd>+</kbd> to add a task, <kbd>g</kbd> <kbd>yt</kbd> <kbd>w</kbd> to search Google, YouTube or Wikipedia.</p>
+    </div>
+  </div>
 
 </body>
 </html>
