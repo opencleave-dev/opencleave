@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The OpenCleave Authors
 // opencleave offline cache. Pages: network first. Built files: cache first (their names change when they change).
 // Forecasts: network first, last copy when offline.
 const CACHE = 'opencleave-v2';

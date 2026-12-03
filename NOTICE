@@ -1,0 +1,25 @@
+OpenCleave
+Copyright 2026 The OpenCleave Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+"OpenCleave", "opencleave" and the OpenCleave logo are trademarks of the
+OpenCleave project. The Apache License does not grant permission to use them
+(License section 6). See TRADEMARKS.md for what is and is not allowed.
+
+This product includes or is built with third-party components:
+
+  three.js                 Copyright 2010-2026 three.js authors          MIT License
+  astronomy-engine         Copyright 2019-2023 Don Cross                  MIT License
+  world-atlas              Copyright 2013-2019 Michael Bostock            ISC License
+                           Data: Natural Earth (public domain)
+  topojson-client, d3-geo  Copyright Michael (Mike) Bostock               ISC License (build time only)
+  Unbounded, Instrument Sans fonts (via Fontsource)                      SIL Open Font License 1.1
+  Vite                     Copyright 2019-present VoidZero Inc. and Vite contributors   MIT License (build time only)
+
+Data:
+
+  Yale Bright Star Catalogue, 5th Revised Edition (Hoffleit & Warren, 1991),
+  as repackaged in JSON by github.com/brettonw/YaleBrightStarCatalog.
+  Weather, air quality and geocoding from Open-Meteo (open-meteo.com),
+  licensed under CC BY 4.0; the free API is for non-commercial use.
