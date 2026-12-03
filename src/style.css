@@ -242,3 +242,17 @@ button { font: inherit; cursor: pointer; }
 .sky-labels span { position: absolute; left: 0; top: 0; font-size: .74rem; letter-spacing: .02em; white-space: nowrap; margin: -1.25rem 0 0 .5rem; transition: opacity .6s; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 .sky-labels .planet { color: #f2d7a6; }
 .sky-labels .star { color: #b9c6e2; font-size: .68rem; }
+
+/* Cursor: black arrow with a white glow (mouse and trackpad only; touch is unaffected). */
+@media (pointer: fine) {
+  html {
+    cursor: url("./assets/cursor/cursor.png") 7 6, auto;
+    cursor: image-set(url("./assets/cursor/cursor.png") 1x, url("./assets/cursor/cursor@2x.png") 2x) 7 6, auto;
+  }
+  a, button, select, summary, label, [role="button"], .cmd-list li, .tasks input[type="checkbox"], input[type="range"] {
+    cursor: url("./assets/cursor/cursor-link.png") 7 6, pointer;
+    cursor: image-set(url("./assets/cursor/cursor-link.png") 1x, url("./assets/cursor/cursor-link@2x.png") 2x) 7 6, pointer;
+  }
+  input:not([type="checkbox"]):not([type="range"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"] { cursor: text; }
+  button:disabled { cursor: not-allowed; }
+}
