@@ -46,7 +46,9 @@ export function convert(q) {
 
 const fmt = (n) => (Math.abs(n) >= 1e12 || (Math.abs(n) < 1e-6 && n !== 0) ? n.toExponential(6) : String(+n.toFixed(10)));
 
-export function initCommandBar({ getLinks, getTasks, addTask, goSection, actions, zones, startFocus }) {
+const SECTIONS = ['Now', 'Sky', 'Weather', 'Links', 'Notes', 'World'];
+
+export function initCommandBar({ getLinks, getTasks, addTask, goSection, actions, zones, startFocus, understand }) {
   const box = document.getElementById('cmd'), input = document.getElementById('cmd-in'), list = document.getElementById('cmd-list');
   let items = [], sel = 0, lastFocus = null;
 
@@ -59,10 +61,11 @@ export function initCommandBar({ getLinks, getTasks, addTask, goSection, actions
     const raw = q.trim(), lq = raw.toLowerCase();
     const out = [];
     if (!raw) {
-      ['Now', 'Weather', 'Links', 'Notes', 'World'].forEach((n, i) => out.push({ label: `Go to ${n}`, hint: String(i + 1), run: () => goSection(i) }));
+      SECTIONS.forEach((n, i) => out.push({ label: `Go to ${n}`, hint: String(i + 1), run: () => goSection(i) }));
       actions.forEach((a) => out.push(a));
       return out;
     }
+    if (understand) out.push(...understand(raw));
     const v = /[\d)]/.test(raw) && /^[\d\s.+\-*/%^()e]+$/i.test(raw) ? calc(raw) : null;
     if (v !== null) out.push({ label: `= ${fmt(v)}`, hint: 'Copy', run: () => navigator.clipboard?.writeText(fmt(v)) });
     const c = convert(raw);
@@ -85,11 +88,11 @@ export function initCommandBar({ getLinks, getTasks, addTask, goSection, actions
       out.push({ label: `Search ${name} for “${sp[2]}”`, hint: name, run: () => { location.href = url + encodeURIComponent(sp[2]); } });
     }
     const score = (text) => { const t = text.toLowerCase(); const i = t.indexOf(lq); return i < 0 ? -1 : (i === 0 ? 2 : 1); };
-    ['Now', 'Weather', 'Links', 'Notes', 'World'].forEach((n, i) => { if (score(n) >= 0) out.push({ label: `Go to ${n}`, hint: String(i + 1), run: () => goSection(i) }); });
+    SECTIONS.forEach((n, i) => { if (score(n) >= 0) out.push({ label: `Go to ${n}`, hint: String(i + 1), run: () => goSection(i) }); });
     getLinks().filter((l) => score(l.name) >= 0 || l.url.toLowerCase().includes(lq))
       .sort((a, b) => score(b.name) - score(a.name))
       .forEach((l) => out.push({ label: `Open ${l.name}`, hint: new URL(l.url).hostname.replace(/^www\./, ''), run: () => { location.href = l.url; } }));
-    getTasks().filter((t) => score(t.text) >= 0).slice(0, 5).forEach((t) => out.push({ label: `Task: ${t.text}`, hint: t.done ? 'Done' : 'Open', run: () => goSection(3) }));
+    getTasks().filter((t) => score(t.text) >= 0).slice(0, 5).forEach((t) => out.push({ label: `Task: ${t.text}`, hint: t.done ? 'Done' : 'Open', run: () => goSection(4) }));
     actions.filter((a) => score(a.label) >= 0).forEach((a) => out.push(a));
     if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(raw)) out.push({ label: `Go to ${raw}`, hint: 'Address', run: () => { location.href = 'https://' + raw; } });
     out.push({ label: `Search Google for “${raw}”`, hint: 'Enter', run: () => { location.href = searches.g[1] + encodeURIComponent(raw); } });

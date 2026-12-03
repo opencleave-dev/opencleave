@@ -84,8 +84,8 @@ export function initUI({ onWeather, onCity, onQuality, onAir, onScrub }) {
     $('wx-city').textContent = city.name;
     onCity(city.lat, city.lon);
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}`
-      + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,cloud_cover'
-      + '&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min'
+      + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation'
+      + '&hourly=temperature_2m,precipitation_probability,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&daily=weather_code,temperature_2m_max,temperature_2m_min'
       + '&timezone=auto&forecast_days=7';
     try {
       const r = await fetch(url);
@@ -104,7 +104,11 @@ export function initUI({ onWeather, onCity, onQuality, onAir, onScrub }) {
     $('wx-temp').textContent = Math.round(c.temperature_2m) + '°';
     $('wx-cond').textContent = label;
     $('wx-meta').textContent = `Feels like ${Math.round(c.apparent_temperature)}°, humidity ${c.relative_humidity_2m}%, wind ${Math.round(c.wind_speed_10m)} km/h`;
-    lastWeather = { rain, cloud: Math.max(cloud, (c.cloud_cover ?? 0) / 100 * 0.9) };
+    lastWeather = {
+      rain, cloud: Math.max(cloud, (c.cloud_cover ?? 0) / 100 * 0.9),
+      layers: { low: (c.cloud_cover_low ?? 0) / 100, mid: (c.cloud_cover_mid ?? 0) / 100, high: (c.cloud_cover_high ?? 0) / 100 },
+      windKmh: c.wind_speed_10m, windFrom: c.wind_direction_10m, temp: c.temperature_2m, hourly: w.hourly, nowIso: c.time, utcOffset: w.utc_offset_seconds,
+    };
     onWeather(lastWeather);
 
     // next 12 hours from the city's current hour

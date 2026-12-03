@@ -66,14 +66,18 @@ It is a static site with no backend. Everything runs in the visitor's browser, a
 - **Real stars.** 2,068 stars brighter than magnitude 5.2 come from the Yale Bright Star Catalogue. The GPU converts each star's catalogue position into altitude and azimuth for your city and time, and colours it by its temperature.
 - **Planets.** Mercury, Venus, Mars, Jupiter and Saturn appear at their real positions and brightness, and show through twilight in order of brightness.
 - **Labels.** The planets and 20 bright stars are named, with overlapping labels hidden.
-- **Sky that follows the Sun.** Sky colour, ambient light, fog colour and exposure change through day, golden hour, twilight and night. Cloud cover greys the sky, dims the Sun and hides stars.
+- **Sky that follows the Sun.** Sky colour, ambient light, fog colour and exposure change through day, golden hour, twilight and night.
+- **Real clouds.** Open-Meteo's low, middle and high cloud cover is drawn as three layers. Each covers the same share of the sky as the forecast, drifts with the real wind, and is lit by the Sun, the Moon or, at night, the city's glow from below. Clouds hide the stars, Moon and planets behind them.
+- **Meteors.** Twelve major showers from the International Meteor Organization's list, with their radiants, speeds and activity profiles. On a shower night, meteors fly away from the radiant at the rate a city sky would show. *Meteor watch* shows the dark-site rate at ten times real speed.
+- **Space stations.** The ISS, Tiangong and Hubble move across the sky at their real positions (SGP4 from CelesTrak orbits). They shine only while they are in sunlight.
 - **Readout.** Sunrise, sunset and daylight length; a sunrise or sunset countdown; the Moon's phase, how much of it is lit, and the next full or new moon; which planets can be seen now. A slider moves the sky ±12 hours.
 
 ### Home base
 
 | Section | What it does |
 |---|---|
-| **Now** | Clock, greeting, date and sky readout. Web search on Google, DuckDuckGo, Bing or YouTube (a bare domain opens that site). A focus timer that ends with a chime and an optional notification, and counts sessions per day. |
+| **Now** | Clock, greeting, date and sky readout. A banner shows when the time machine is set to another date or place. Web search on Google, DuckDuckGo, Bing or YouTube (a bare domain opens that site). A focus timer that ends with a chime and an optional notification, and counts sessions per day. |
+| **Sky** | **Tonight's score** (0–100) from the hourly cloud forecast, moonlight and air quality, with the best hour. Active meteor showers with expected rates. The next visible ISS, Tiangong and Hubble passes, with an optional reminder five minutes before. A **Panchang** (tithi, nakshatra, yoga, karana, vara, month, Vikram and Shaka samvat). The coming year's sky events, exportable to a calendar file. Tools: Look around, Explore the Moon, Time machine, Sky postcard, ambient sound. |
 | **Weather** | Current conditions, the next 12 hours, a 7-day outlook, and air quality (US AQI, PM2.5, PM10). Cities come from a search box or the browser's location. Rain falls from a particle cloud while it is raining, and polluted air thickens the haze. |
 | **Links** | Quick-launch tiles. Add and remove them in Edit mode. |
 | **Notes** | A task list with "Clear completed", and a scratchpad that saves as you type. |
@@ -82,12 +86,21 @@ It is a static site with no backend. Everything runs in the visitor's browser, a
 
 ![The Ctrl+K command bar converting 5 km to miles](docs/command-bar.jpg)
 
+### Sky tools
+
+- **Look around.** Steps out of the hall into the open with the true, uncompressed sky in every direction. Drag, use the arrow keys or pinch to look around and zoom. Tap any label to learn about it. On a phone, *Use phone motion* turns the view with the compass and tilt sensors, and *Align to the Moon* corrects compass drift.
+- **Explore the Moon.** A rotatable Moon with NASA's LROC colour map, lit by the real Sun for the chosen moment and turned to the face the Earth sees, libration included. It marks Shiv Shakti Point (Chandrayaan-3), the six Apollo landing sites and the major seas and craters.
+- **Time machine.** The sky for any date, time and place, shared as a link. Presets: the Chandrayaan-3 landing, the Geminid peak, the next eclipse seen from your city, and New Year's midnight.
+- **Sky postcard.** A high-resolution photo of the open sky with its labels, the place, time, Moon phase, visible planets and tithi. Download it or share it.
+- **Ambient sound.** Generated live, with no recordings. A pad follows the time of day, wind follows the real wind speed, rain plays when it rains, crickets sound on warm nights and birds after dawn. Off by default.
+
 ### Platform
 
 - **Installable.** A web app manifest and service worker let OpenCleave install as a standalone app and load offline, showing the last forecast it fetched.
 - **Backup and restore.** Exports and imports every saved item as one JSON file.
 - **Adaptive graphics.** Four quality levels. Auto starts on High and steps down when the frame rate falls below 45 fps.
-- **Power-aware.** Rendering stops while the tab is hidden, and drops to about 30 fps after 45 seconds without input.
+- **Power-aware.** Rendering stops while the tab is hidden. Without input it drops to about 30 fps after 45 seconds and 20 fps after 3 minutes; while the window is in the background it runs at about 12 fps.
+- **Accessible sky.** A screen-reader summary of the sky (Sun, Moon, planets and tonight's score) is announced every 15 minutes instead of every second.
 
 ## How the sky is calculated
 
@@ -100,11 +113,16 @@ It is a static site with no backend. Everything runs in the visitor's browser, a
 | Apparent size and libration | `Libration()` |
 | Rise and set times, countdowns | `SearchRiseSet()` |
 | Direction of the bright edge, lunar north | The Sun's direction and the celestial pole, projected onto the Moon's disc as the observer sees it |
+| Moon explorer lighting and orientation | `RotationAxis()` (IAU pole and prime meridian) turns the Sun and Earth directions into lunar latitude and longitude; checked against `Libration()` to within 0.03° |
+| Panchang | Tithi and karana from the Moon–Sun elongation; nakshatra and yoga from sidereal longitudes with the Lahiri ayanamsa; month from the Sun's sign at the opening new moon. Matched to published panchangs to the minute on the dates tested |
+| Meteor shower peaks and rates | IMO peak solar longitude, ZHR and population index; hourly rate = ZHR × sin(radiant altitude) × r^(limiting magnitude − 6.5) |
+| Eclipses, oppositions, elongations, planet pairings, seasons | `SearchLunarEclipse()`, `SearchLocalSolarEclipse()`, `SearchRelativeLongitude()`, `SearchMaxElongation()`, `Seasons()` |
+| Satellite positions and passes | satellite.js (SGP4) on CelesTrak orbital elements; a pass is visible when the satellite is sunlit and the Sun is more than 6° below the horizon |
 
 **Deliberate departures from a true-scale view.** These keep everything large and on screen; they do not change any time, direction or phase.
 
 - **Size.** The Sun and Moon are drawn about ten times their real angular size. Both are enlarged equally, so their relative sizes stay true, including the Moon's perigee and apogee changes.
-- **Sky mapping.** The southern sky is compressed to fit the camera's view, so constellations appear stretched. The vertical scale is stretched near the horizon so a disc's edge meets it at the real rise or set time.
+- **Sky mapping.** In the hall, the southern sky is compressed to fit the camera's view, so constellations appear stretched. *Look around* shows the true, uncompressed sky. The vertical scale is stretched near the horizon so a disc's edge meets it at the real rise or set time.
 - **Stars.** Star positions are not corrected for precession since J2000; the error is under half a degree.
 - **Planet visibility.** When a planet first appears in twilight is estimated from its magnitude, not from a sky-brightness model.
 
@@ -120,10 +138,13 @@ flowchart LR
     MAIN["main.js<br/>scroll, keyboard, sky clock"]
     ASTRO["astro.js<br/>astronomy-engine"]
     SCENE["scene/scene.js<br/>renderer, hall, particles, labels"]
-    SKY["scene/sky.js<br/>sky dome, Sun, Moon, stars, planets"]
+    SKY["scene/sky.js<br/>sky dome, Sun, Moon, stars, planets,<br/>clouds, meteors, satellites"]
+    TONIGHT["tonight.js<br/>score, showers, passes, Panchang, almanac"]
+    MOON["moonview.js<br/>Moon explorer"]
     SW["sw.js<br/>offline cache"]
   end
   OM[("Open-Meteo<br/>forecast, air quality, geocoding")]
+  CT[("CelesTrak orbits<br/>fetched by the build")]
   LS[("localStorage")]
 
   MAIN --> UI
@@ -135,6 +156,10 @@ flowchart LR
   UI <--> LS
   UI --> OM
   SW -. caches .-> OM
+  MAIN --> TONIGHT
+  MAIN --> MOON
+  TONIGHT -- "meteors, satellites" --> SCENE
+  CT --> TONIGHT
 ```
 
 | Module | Responsibility |
@@ -145,8 +170,12 @@ flowchart LR
 | `src/astro.js` | A thin wrapper over astronomy-engine: positions, phase, libration, rise and set times, the day's paths, planets and named stars. |
 | `src/scene/scene.js` | three.js renderer, camera path, the hall (wet reflective floor, light shafts, dust), the morphing particle field, sky labels, quality levels, post-processing (bloom, ACES tone mapping, lens pass). |
 | `src/scene/sky.js` | Sky dome, Sun shader (granulation, limb darkening), Moon shader (seas and craters, Lommel-Seeliger lighting, earthshine), GPU star field, planets, paths. |
+| `src/scene/clouds.js`, `src/scene/meteors.js` | The three cloud layers and the meteor streaks. |
 | `src/scene/shaders.js`, `src/scene/shapes.js` | GLSL shaders and the shapes the particles move between. |
-| `scripts/` | Build-time data generation for the land points and the star catalogue. |
+| `src/tonight.js` | The Sky section: tonight's score, meteor showers, satellite passes and reminders, Panchang, almanac and calendar export. |
+| `src/sky/` | Pure calculations with no rendering: `panchang.js`, `events.js` (showers, almanac, .ics), `sats.js` (SGP4 passes), `moonframe.js` (lunar coordinates). |
+| `src/moonview.js`, `src/postcard.js`, `src/sound.js` | Moon explorer, sky postcard and the generated ambient sound. |
+| `scripts/` | Build-time data: the land mask, the star catalogue and the CelesTrak orbits (`sats.mjs`, run by every deploy). |
 
 **Stack:** three.js r187 on WebGL2, Vite 8, plain JavaScript (ES2020). There is no UI framework and no runtime dependency on a server.
 
@@ -166,13 +195,14 @@ Measured on a Dell Inspiron 15 3530 (Intel Core i5-1334U, Iris Xe integrated gra
 **Payload:**
 - The first screen needs the page, styles, fonts and a ~27 KB app script.
 - The scene (~610 KB, about 150 KB compressed), astronomy code (~60 KB) and star catalogue (52 KB) load right after.
-- The continent data (326 KB) loads separately.
+- The continent data is an 11 KB land mask (5 KB compressed), down from 326 KB of coordinates (116 KB compressed). The browser rebuilds the points from the mask.
+- The Moon explorer's 335 KB surface map loads only when the explorer is opened.
 
 ## Privacy and data
 
 - **Nothing is collected.** There are no accounts, analytics, cookies or trackers.
 - **Saved data stays in the browser.** Links, tasks, notes, city, clocks, focus sessions and settings are kept in the visitor's own `localStorage`. They never leave the device except in a backup file the visitor downloads.
-- **Outbound requests.** The only ones go to Open-Meteo, sending the chosen city's latitude and longitude, and to its geocoding service when searching for a city. Browser location is used only after the visitor clicks **Use my location**. Notification permission is requested only when a focus session starts.
+- **Outbound requests.** The only ones go to Open-Meteo, sending the chosen city's latitude and longitude, and to its geocoding service when searching for a city. Satellite orbits are fetched by the site's build, never by visitors' browsers. Browser location is used only after the visitor clicks **Use my location**. Notification permission is requested only when a focus session starts.
 
 ## Accessibility
 
@@ -194,7 +224,9 @@ Requires WebGL2 for the 3D scene and an ES2020-capable browser.
 |---|---|
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | Open or close the command bar |
 | <kbd>/</kbd> | Focus web search |
-| <kbd>1</kbd>–<kbd>5</kbd> | Jump to Now, Weather, Links, Notes or World |
+| <kbd>1</kbd>–<kbd>6</kbd> | Jump to Now, Sky, Weather, Links, Notes or World |
+| <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>+</kbd> <kbd>−</kbd> | In Look around and the Moon explorer: turn and zoom |
+| <kbd>Esc</kbd> | Leave Look around |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd> | Move, choose and close inside the command bar |
 | `+ text` | Add a task (command bar) |
 | `focus 40` | Start a 40-minute focus session (command bar) |

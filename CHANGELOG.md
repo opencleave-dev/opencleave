@@ -2,6 +2,32 @@
 
 All notable changes to OpenCleave. Dates are in IST.
 
+## 1.3.0 — 2026-12-03
+
+### Added
+- **Sky section** with tonight's stargazing score (cloud forecast, moonlight, air quality) and the best hour to look up.
+- **Real clouds** in three layers from the Open-Meteo forecast, drifting with the real wind.
+- **Meteor showers:** twelve IMO showers with radiants and rates; meteors in the sky on shower nights; *Meteor watch* at 10× speed.
+- **ISS, Tiangong and Hubble:** live positions, visible-pass predictions and optional reminders. Orbits are refreshed by the build every six hours.
+- **Time machine:** any date, time and place, as a shareable link, with presets.
+- **Moon explorer** with NASA's LROC map, real lighting and libration, and landing sites including Shiv Shakti Point.
+- **Panchang:** tithi, nakshatra, yoga, karana, vara, month and samvat, with end times.
+- **Sky events almanac** for the next 12 months, exportable as an .ics calendar file.
+- **Look around:** the true, uncompressed sky in every direction, with tap-to-identify; phone motion with Moon alignment; pinch to zoom.
+- **Ambient sound**, generated live and driven by the time of day and weather.
+- **Sky postcard:** a high-resolution sky photo with labels and a caption, to download or share.
+- **Command bar** understands sky requests such as "sky on 23 aug 2023", "next iss", "meteors" and "panchang".
+
+### Changed
+- The continent data shrank from 116 KB to 5 KB compressed.
+- Deeper power saving when idle or in the background.
+- The camera holds still while reading a tall section and moves between sections near their edges.
+- Sky labels keep to the top of the screen on phones so they never cover text.
+- A screen-reader summary of the sky is announced every 15 minutes.
+
+### Not changed on purpose
+- **WebGPU.** It now ships in all major browsers, but this project's custom GLSL and post-processing would need a rewrite, and the site already runs well above 60 fps on integrated graphics. Revisit when a feature needs compute shaders.
+
 ## 2026-12-03
 
 ### Added
